@@ -1,0 +1,52 @@
+services:
+  backend:
+    build: 
+      dockerfile: Dockerfile
+      context: ./backend
+    container_name: fastapi-backend
+    ports:
+      - "8001:8000"
+    env_file:
+      - ./backend/.env
+    restart: always
+    networks:
+      - app-network
+
+  # CopilotKit runtime: browser → runtime → backend /agui (+ CopilotKit Intelligence if configured).
+  runtime:
+    build:
+      context: ./runtime
+    container_name: copilot-runtime
+    ports:
+      - "8200:8200"
+    env_file:
+      - path: ./runtime/.env
+        required: false
+    environment:
+      - AGENT_URL=http://backend:8000/agui
+      - PORT=8200
+    depends_on:
+      - backend
+    restart: always
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ./frontend/web_chatbot
+      args:
+        - VITE_API_URL=http://localhost:8001
+        # Public URL of the runtime, e.g. http://<host>:8200/api/copilotkit. Empty = legacy /chat.
+        - VITE_COPILOT_RUNTIME_URL=http://localhost:8200/api/copilotkit
+    container_name: reactjs-frontend
+    ports:
+      - "3001:80"
+    depends_on:
+      - backend
+    restart: always
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

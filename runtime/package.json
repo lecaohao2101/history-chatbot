@@ -1,0 +1,19 @@
+{
+  "name": "copilot-runtime",
+  "version": "1.0.0",
+  "description": "CopilotKit runtime: proxies the History tutor's AG-UI agent and connects CopilotKit Intelligence",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node --env-file=.env --watch server.mjs"
+  },
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@ag-ui/client": "^1.0.5",
+    "@copilotkit/runtime": "^1.93.0",
+    "jose": "^6.3.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
